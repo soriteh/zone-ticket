@@ -89,7 +89,7 @@ class RemittanceController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Versement enregistré en brouillon. Validez après vérification de l'encaissement.');
+        return back()->with('success', 'Versement enregistré en brouillon. Validez après vérification de l’encaissement.');
     }
 
     public function validateRemittance(int $remittance): RedirectResponse
