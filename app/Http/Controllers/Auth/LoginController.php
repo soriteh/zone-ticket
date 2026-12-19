@@ -20,8 +20,8 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-            'status' => ['required', 'in:active'],
         ]);
+        $credentials['status'] = 'active';
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors(['email' => 'Identifiants incorrects.'])->onlyInput('email');
