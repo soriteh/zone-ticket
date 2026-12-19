@@ -20,6 +20,7 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'status' => ['required', 'in:active'],
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
