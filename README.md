@@ -1,35 +1,50 @@
 # Zone-Ticket
 
-Application de gestion de la distribution de tickets WiFi physiques.
+Application de gestion de la distribution de tickets WiFi physiques préexistants.
 
 ## Périmètre fonctionnel
 
-Zone-Ticket ne génère, ne crée et ne modifie aucun ticket WiFi. Les tickets sont préalablement produits dans MikroTik ou dans le système WiFi existant. L'application enregistre uniquement les réceptions, les transferts de stock, les ventes déclarées, les versements et les commissions.
+Zone-Ticket ne génère, ne crée et ne modifie aucun ticket WiFi. Les tickets sont préalablement produits dans MikroTik ou dans le système WiFi existant. L'application enregistre les réceptions, les transferts de stock, les ventes déclarées, les versements et les commissions.
 
 ## Circuit opérationnel
 
-1. Le fournisseur remet un lot de tickets au receveur.
-2. Le receveur enregistre la réception et contrôle la quantité.
+1. Le fournisseur remet un lot au receveur.
+2. Le receveur enregistre et valide la réception.
 3. Le receveur attribue des quantités aux vendeurs.
-4. Chaque vendeur déclare ses ventes et ses versements.
-5. Le système calcule les stocks, les écarts et les commissions.
-6. Le receveur effectue le rapprochement avec le fournisseur.
+4. Le vendeur déclare les ventes.
+5. Le receveur enregistre et rapproche les versements, y compris partiels.
+6. Le système calcule les stocks, les soldes et les commissions.
 
-## Règles essentielles
+## Stack technique
 
-- Stock receveur = quantités reçues - quantités attribuées + retours validés.
-- Stock vendeur = quantités attribuées - quantités vendues - quantités retournées.
-- Commission vendeur : calculée sur toutes les quantités vendues et validées.
-- Commission fournisseur/receveur : calculée uniquement sur les quantités vendues dont le règlement vendeur est effectivement encaissé et rapproché.
-- Les calculs sont ventilés par forfait/tarif afin de gérer plusieurs prix de vente.
-- Toute correction est tracée et nécessite un motif.
-- Les opérations validées ne sont pas supprimées : elles sont annulées par une opération inverse auditée.
+- Laravel 12 / PHP 8.2+
+- MySQL 8+
+- Interface Blade responsive
+- Authentification par session Laravel
 
-## Documentation
+## Modules déjà initialisés
+
+- Connexion et déconnexion avec régénération de session.
+- Tableau de bord branché sur les agrégats de la base MySQL.
+- Référentiel fournisseurs (création, consultation, activation/désactivation).
+- Référentiel forfaits et tarifs (création, consultation, activation/désactivation).
+- Tables de base pour fournisseurs, receveurs, vendeurs, forfaits, mouvements de stock, réceptions, attributions, ventes et versements.
+
+Les indicateurs de commissions restent en attente du module de calcul et de clôture. Les opérations transactionnelles de réception, attribution, vente et versement sont la prochaine étape de développement. Les écrans ne doivent pas être considérés comme une version de production tant que ces flux ne sont pas implémentés et testés.
+
+## Installation locale
+
+1. Installer PHP 8.2+, Composer et MySQL 8.
+2. Copier le fichier .env.example vers .env et renseigner les accès MySQL.
+3. Exécuter composer install.
+4. Exécuter php artisan key:generate.
+5. Créer la base de données zone_ticket.
+6. Exécuter php artisan migrate.
+7. Lancer php artisan serve.
+
+Le premier compte administrateur doit être créé par une procédure sécurisée. Aucun identifiant ou mot de passe par défaut n'est fourni.
+
+## Documentation métier
 
 - [Architecture fonctionnelle](docs/architecture-distribution-physique.md)
-- [Schéma de données SQL](database/schema.sql)
-
-## État du dépôt
-
-Le dépôt est initialisé avec le cahier des charges fonctionnel et le schéma relationnel de référence. L'interface, les API et les migrations du framework seront développées ensuite sur la base de cette spécification.
+- [Schéma relationnel de référence](database/schema.sql)
