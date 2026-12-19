@@ -6,6 +6,7 @@ use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SalesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
@@ -18,6 +19,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/ventes', [SalesController::class, 'index'])->name('sales.index');
+    Route::post('/ventes', [SalesController::class, 'store'])->name('sales.store');
+    Route::patch('/ventes/{report}/validate', [SalesController::class, 'validateSale'])->name('sales.validate');
     Route::get('/attributions', [AllocationController::class, 'index'])->name('allocations.index');
     Route::post('/attributions', [AllocationController::class, 'store'])->name('allocations.store');
     Route::patch('/attributions/{allocation}/validate', [AllocationController::class, 'validateAllocation'])->name('allocations.validate');
