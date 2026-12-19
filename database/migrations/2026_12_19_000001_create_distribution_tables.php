@@ -80,7 +80,7 @@ return new class extends Migration
             $table->dateTime('validated_at')->nullable(); $table->timestamps();
         });
         Schema::create('sales_report_lines', function (Blueprint $table): void {
-            $table->id(); $table->foreignId('report_id')->constrained()->cascadeOnDelete();
+            $table->id(); $table->foreignId('report_id')->constrained('sales_reports')->cascadeOnDelete();
             $table->foreignId('plan_id')->constrained('wifi_plans')->restrictOnDelete();
             $table->unsignedInteger('quantity_sold'); $table->decimal('unit_price', 15, 2);
             $table->decimal('gross_amount', 15, 2); $table->index('plan_id');
