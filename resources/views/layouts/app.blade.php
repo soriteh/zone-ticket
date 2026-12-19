@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Zone-Ticket') — Zone-Ticket</title>
+    <style>
+        :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17243a;background:#f4f7fb;font-synthesis:none}
+        *{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}.sidebar{width:250px;background:#10213d;color:#e8efff;padding:26px 18px;flex-shrink:0}.brand{font-size:21px;font-weight:800;letter-spacing:.2px;margin:0 0 8px}.brand span{color:#ff8615}.tagline{font-size:11px;color:#9eacc4;margin-bottom:34px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#8494ae;margin:22px 10px 9px}.nav a{display:block;color:#cbd6e8;text-decoration:none;padding:11px 12px;border-radius:9px;font-size:13px;margin:3px 0}.nav a.active,.nav a:hover{background:#1d365c;color:#fff}.main{flex:1;min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid #e8edf4;display:flex;align-items:center;justify-content:space-between;padding:0 34px}.topbar small{color:#728099}.content{padding:32px 34px;max-width:1500px;margin:auto}.eyebrow{font-size:11px;color:#e97812;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}.page-title{font-size:27px;margin:7px 0;color:#12223d}.muted{color:#718098;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0}.metric{background:#fff;border:1px solid #e8edf4;border-radius:14px;padding:20px;box-shadow:0 5px 20px #17243a08}.metric-label{font-size:12px;color:#687791}.metric-value{font-size:25px;font-weight:750;margin:13px 0 5px;color:#12223d}.metric-hint{font-size:11px;color:#93a0b3}.panel{background:#fff;border:1px solid #e8edf4;border-radius:14px;padding:22px;margin-top:20px}.panel h2{font-size:16px;margin:0 0 8px}.notice{background:#fff8ed;border:1px solid #ffdfb5;color:#805018;border-radius:10px;padding:13px 15px;font-size:12px;line-height:1.6}.btn{border:0;border-radius:8px;background:#075bb8;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}.field{display:block;width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:8px;margin:7px 0 15px}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(420px,100%);background:white;padding:34px;border:1px solid #e7edf5;border-radius:16px;box-shadow:0 18px 55px #10213d12}.login-card h1{margin:0 0 8px}@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.sidebar{width:70px;padding:20px 8px}.brand{font-size:0;text-align:center}.brand:after{content:'ZT';font-size:19px}.tagline,.nav-label,.nav a span{display:none}.nav a{text-align:center;font-size:0;padding:13px 5px}.nav a:after{content:attr(data-short);font-size:12px}.topbar{padding:0 16px}.content{padding:24px 16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.metric{padding:14px}.metric-value{font-size:19px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+@yield('body')
+</body>
+</html>
