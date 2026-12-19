@@ -30,7 +30,7 @@ Zone-Ticket ne génère, ne crée et ne modifie aucun ticket WiFi. Les tickets s
 - Référentiel forfaits et tarifs (création, consultation, activation/désactivation).
 - Tables de base pour fournisseurs, receveurs, vendeurs, forfaits, mouvements de stock, réceptions, attributions, ventes et versements.
 
-Les indicateurs de commissions restent en attente du module de calcul et de clôture. Les opérations transactionnelles de réception, attribution, vente et versement sont la prochaine étape de développement. Les écrans ne doivent pas être considérés comme une version de production tant que ces flux ne sont pas implémentés et testés.
+Les indicateurs de commissions restent en attente du module de calcul et de clôture. Les opérations transactionnelles de réception, attribution, vente et versement sont implémentées dans cette branche. Les écrans ne doivent pas être considérés comme une version de production tant que ces flux ne sont pas implémentés et testés.
 
 ## Installation locale
 
