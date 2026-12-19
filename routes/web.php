@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SupplierController;
@@ -17,6 +18,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/attributions', [AllocationController::class, 'index'])->name('allocations.index');
+    Route::post('/attributions', [AllocationController::class, 'store'])->name('allocations.store');
+    Route::patch('/attributions/{allocation}/validate', [AllocationController::class, 'validateAllocation'])->name('allocations.validate');
     Route::get('/receptions', [ReceiptController::class, 'index'])->name('receipts.index');
     Route::post('/receptions', [ReceiptController::class, 'store'])->name('receipts.store');
     Route::patch('/receptions/{receipt}/validate', [ReceiptController::class, 'validateReceipt'])->name('receipts.validate');
