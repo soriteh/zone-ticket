@@ -17,6 +17,7 @@
             <a href="{{ route('sales.index') }}" data-short="VT">◉ &nbsp; <span>Ventes</span></a>
             @if(auth()->user()->role === 'admin')
                 <div class="nav-label">Administration</div>
+                <a href="{{ route('accounts.index') }}" data-short="CP">♙ &nbsp; <span>Comptes & utilisateurs</span></a>
                 <a href="{{ route('suppliers.index') }}" data-short="FO">▤ &nbsp; <span>Fournisseurs</span></a>
                 <a href="{{ route('plans.index') }}" data-short="PF">◫ &nbsp; <span>Forfaits & tarifs</span></a>
                 <a href="{{ route('commissions.index') }}" data-short="CM">％ &nbsp; <span>Commissions</span></a>
