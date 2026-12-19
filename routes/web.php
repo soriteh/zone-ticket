@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\AllocationController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SupplierController;
@@ -21,6 +22,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/comptes', [AccountController::class, 'index'])->name('accounts.index');
+    Route::post('/comptes/receveurs', [AccountController::class, 'storeReceiver'])->name('accounts.receivers.store');
+    Route::post('/comptes/vendeurs', [AccountController::class, 'storeSeller'])->name('accounts.sellers.store');
+    Route::patch('/comptes/{user}/status', [AccountController::class, 'toggle'])->name('accounts.toggle');
     Route::get('/commissions', [CommissionController::class, 'index'])->name('commissions.index');
     Route::post('/commissions/rules', [CommissionController::class, 'storeRule'])->name('commissions.rules.store');
     Route::post('/commissions/calculate', [CommissionController::class, 'calculate'])->name('commissions.calculate');
