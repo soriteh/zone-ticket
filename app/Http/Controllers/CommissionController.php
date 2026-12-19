@@ -55,17 +55,17 @@ class CommissionController extends Controller
         return back()->with('success', 'Recalcul des commissions terminé pour la période sélectionnée.');
     }
 
-    private function rule(string $type, string $end): ?object
+    private function rule(string $type, string $start, string $end): ?object
     {
         return DB::table('commission_rules')->where('beneficiary_type', $type)->where('is_active', true)
-            ->whereDate('valid_from', '<=', $end)
+            ->whereDate('valid_from', '<=', $start)
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $end))
             ->orderByDesc('valid_from')->first();
     }
 
     private function calculateReceiver(int $receiverId, string $start, string $end, int $userId): void
     {
-        $rule = $this->rule('receiver', $end);
+        $rule = $this->rule('receiver', $start, $end);
         if (!$rule) return;
         $sellerIds = DB::table('sellers')->where('receiver_id', $receiverId)->pluck('id');
         $rows = DB::table('sales_report_lines')->join('sales_reports', 'sales_reports.id', '=', 'sales_report_lines.report_id')
@@ -93,7 +93,7 @@ class CommissionController extends Controller
 
     private function calculateSeller(int $sellerId, string $start, string $end, int $userId): void
     {
-        $rule = $this->rule('seller', $end);
+        $rule = $this->rule('seller', $start, $end);
         if (!$rule) return;
         $rows = DB::table('sales_report_lines')->join('sales_reports', 'sales_reports.id', '=', 'sales_report_lines.report_id')
             ->where('sales_reports.seller_id', $sellerId)->where('sales_reports.status', 'validated')
