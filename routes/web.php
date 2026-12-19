@@ -10,6 +10,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\RemittanceController;
+use App\Http\Controllers\ReturnController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
@@ -32,6 +33,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/versements', [RemittanceController::class, 'index'])->name('remittances.index');
     Route::post('/versements', [RemittanceController::class, 'store'])->name('remittances.store');
     Route::patch('/versements/{remittance}/validate', [RemittanceController::class, 'validateRemittance'])->name('remittances.validate');
+    Route::get('/retours', [ReturnController::class, 'index'])->name('returns.index');
+    Route::post('/retours', [ReturnController::class, 'store'])->name('returns.store');
+    Route::patch('/retours/{return}/validate', [ReturnController::class, 'validateReturn'])->name('returns.validate');
     Route::get('/ventes', [SalesController::class, 'index'])->name('sales.index');
     Route::post('/ventes', [SalesController::class, 'store'])->name('sales.store');
     Route::patch('/ventes/{report}/validate', [SalesController::class, 'validateSale'])->name('sales.validate');
