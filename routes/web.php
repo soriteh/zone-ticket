@@ -1,8 +1,10 @@
 <?php
 
-use App\\Http\\Controllers\\Auth\\LoginController;
-use App\\Http\\Controllers\\DashboardController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\SupplierController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store')->middleware('guest');
@@ -11,4 +13,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->mid
 Route::middleware('auth')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/dashboard', DashboardController::class)->name('dashboard.home');
+    Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
+    Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
+    Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/forfaits', [PlanController::class, 'index'])->name('plans.index');
+    Route::post('/forfaits', [PlanController::class, 'store'])->name('plans.store');
+    Route::put('/forfaits/{plan}', [PlanController::class, 'update'])->name('plans.update');
 });
