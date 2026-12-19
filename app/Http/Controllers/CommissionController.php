@@ -148,4 +148,25 @@ class CommissionController extends Controller
             'commission_amount' => $totalCommission, 'updated_at' => now(),
         ]);
     }
+
+    public function close(int $statement): RedirectResponse
+    {
+        $user = auth()->user();
+        abort_unless($user->role === 'admin', 403);
+        $updated = DB::table('commission_statements')->where('id', $statement)->where('status', 'calculated')
+            ->update(['status' => 'closed', 'closed_by' => $user->id, 'closed_at' => now(), 'updated_at' => now()]);
+        abort_unless($updated === 1, 409, 'Ce relevé n’est plus calculable ou a déjà été clôturé.');
+        return back()->with('success', 'Relevé de commission clôturé.');
+    }
+
+    public function markPaid(int $statement): RedirectResponse
+    {
+        $user = auth()->user();
+        abort_unless($user->role === 'admin', 403);
+        $updated = DB::table('commission_statements')->where('id', $statement)->where('status', 'closed')
+            ->update(['status' => 'paid', 'paid_by' => $user->id, 'paid_at' => now(), 'updated_at' => now()]);
+        abort_unless($updated === 1, 409, 'Seul un relevé clôturé peut être marqué comme payé.');
+        return back()->with('success', 'Commission marquée comme payée.');
+    }
+
 }
