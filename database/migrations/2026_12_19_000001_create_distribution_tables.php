@@ -51,7 +51,7 @@ return new class extends Migration
             $table->dateTime('validated_at')->nullable(); $table->timestamps();
         });
         Schema::create('supplier_receipt_lines', function (Blueprint $table): void {
-            $table->id(); $table->foreignId('receipt_id')->constrained()->cascadeOnDelete();
+            $table->id(); $table->foreignId('receipt_id')->constrained('supplier_receipts')->cascadeOnDelete();
             $table->foreignId('plan_id')->constrained('wifi_plans')->restrictOnDelete();
             $table->unsignedInteger('quantity'); $table->decimal('unit_cost', 15, 2)->nullable();
             $table->unique(['receipt_id', 'plan_id']);
@@ -66,7 +66,7 @@ return new class extends Migration
             $table->dateTime('validated_at')->nullable(); $table->timestamps();
         });
         Schema::create('seller_allocation_lines', function (Blueprint $table): void {
-            $table->id(); $table->foreignId('allocation_id')->constrained()->cascadeOnDelete();
+            $table->id(); $table->foreignId('allocation_id')->constrained('seller_allocations')->cascadeOnDelete();
             $table->foreignId('plan_id')->constrained('wifi_plans')->restrictOnDelete();
             $table->unsignedInteger('quantity'); $table->unique(['allocation_id', 'plan_id']);
         });
