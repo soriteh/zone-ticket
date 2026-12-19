@@ -29,6 +29,13 @@ class CommissionController extends Controller
             'valid_from' => ['required', 'date'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
         ]);
+        if ($data['calculation_type'] === 'percent') {
+            abort_if((float) $data['rate_value'] > 100, 422, 'Le taux en pourcentage ne peut pas dépasser 100 %.');
+        }
+        $overlap = DB::table('commission_rules')->where('beneficiary_type', $data['beneficiary_type'])
+            ->where('is_active', true)->whereDate('valid_from', '<=', $data['valid_until'] ?? '9999-12-31')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $data['valid_from']))->exists();
+        abort_if($overlap, 422, 'Une règle active chevauche déjà cette période pour ce bénéficiaire.');
         DB::table('commission_rules')->insert($data + ['is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
         return back()->with('success', 'Règle de commission enregistrée.');
     }
