@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ReceiptController;
@@ -20,6 +21,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/commissions', [CommissionController::class, 'index'])->name('commissions.index');
+    Route::post('/commissions/rules', [CommissionController::class, 'storeRule'])->name('commissions.rules.store');
+    Route::post('/commissions/calculate', [CommissionController::class, 'calculate'])->name('commissions.calculate');
     Route::get('/versements', [RemittanceController::class, 'index'])->name('remittances.index');
     Route::post('/versements', [RemittanceController::class, 'store'])->name('remittances.store');
     Route::patch('/versements/{remittance}/validate', [RemittanceController::class, 'validateRemittance'])->name('remittances.validate');
