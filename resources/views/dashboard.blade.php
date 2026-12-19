@@ -14,6 +14,7 @@
                 <a href="{{ route('allocations.index') }}" data-short="AT">⇧ &nbsp; <span>Attributions</span></a>
                 <a href="{{ route('remittances.index') }}" data-short="VR">₲ &nbsp; <span>Versements</span></a>
             @endif
+            <a href="{{ route('returns.index') }}" data-short="RT">↩ &nbsp; <span>Retours</span></a>
             <a href="{{ route('sales.index') }}" data-short="VT">◉ &nbsp; <span>Ventes</span></a>
             @if(auth()->user()->role === 'admin')
                 <div class="nav-label">Administration</div>
@@ -45,7 +46,7 @@
             <div class="notice"><strong>Règle de gestion :</strong> seuls les mouvements et documents validés modifient les stocks et les montants consolidés. Zone-Ticket ne génère aucun code ni ticket WiFi.</div>
             <section class="panel">
                 <h2>Cycle de distribution</h2>
-                <p class="muted">Réception fournisseur → Attribution aux vendeurs → Déclaration des ventes → Versements rapprochés → Calcul des commissions.</p>
+                <p class="muted">Réception fournisseur → Attribution aux vendeurs → Déclaration des ventes → Retours éventuels → Versements rapprochés → Calcul des commissions.</p>
             </section>
         </section>
     </main>
