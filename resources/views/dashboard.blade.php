@@ -9,16 +9,18 @@
             <div class="nav-label">Pilotage</div>
             <a class="active" href="{{ route('dashboard') }}" data-short="TB">▦ &nbsp; <span>Tableau de bord</span></a>
             <div class="nav-label">Opérations</div>
-            <a href="#" data-short="FO">▤ &nbsp; <span>Fournisseurs</span></a>
-            <a href="#" data-short="RC">⇩ &nbsp; <span>Réceptions</span></a>
-            <a href="#" data-short="VD">⇄ &nbsp; <span>Vendeurs & attributions</span></a>
-            <a href="#" data-short="VE">▣ &nbsp; <span>Ventes</span></a>
-            <a href="#" data-short="VS">↗ &nbsp; <span>Versements</span></a>
-            <div class="nav-label">Gestion</div>
-            <a href="#" data-short="PF">◫ &nbsp; <span>Forfaits & tarifs</span></a>
-            <a href="#" data-short="CM">％ &nbsp; <span>Commissions</span></a>
-            <a href="#" data-short="RP">▥ &nbsp; <span>Rapports</span></a>
-            <a href="#" data-short="AU">⌕ &nbsp; <span>Journal d'audit</span></a>
+            @if(auth()->user()->role !== 'seller')
+                <a href="{{ route('receipts.index') }}" data-short="RC">⇩ &nbsp; <span>Réceptions</span></a>
+                <a href="{{ route('allocations.index') }}" data-short="AT">⇧ &nbsp; <span>Attributions</span></a>
+                <a href="{{ route('remittances.index') }}" data-short="VR">₲ &nbsp; <span>Versements</span></a>
+            @endif
+            <a href="{{ route('sales.index') }}" data-short="VT">◉ &nbsp; <span>Ventes</span></a>
+            @if(auth()->user()->role === 'admin')
+                <div class="nav-label">Administration</div>
+                <a href="{{ route('suppliers.index') }}" data-short="FO">▤ &nbsp; <span>Fournisseurs</span></a>
+                <a href="{{ route('plans.index') }}" data-short="PF">◫ &nbsp; <span>Forfaits & tarifs</span></a>
+                <a href="{{ route('commissions.index') }}" data-short="CM">％ &nbsp; <span>Commissions</span></a>
+            @endif
         </nav>
     </aside>
     <main class="main">
@@ -29,7 +31,7 @@
         <section class="content">
             <div class="eyebrow">Pilotage opérationnel</div>
             <h1 class="page-title">Tableau de bord</h1>
-            <p class="muted">Indicateurs consolidés des réceptions, attributions, ventes et encaissements.</p>
+            <p class="muted">Indicateurs calculés à partir des opérations validées et des mouvements de stock.</p>
             <div class="grid">
                 @foreach($metrics as $metric)
                     <article class="metric">
@@ -39,7 +41,7 @@
                     </article>
                 @endforeach
             </div>
-            <div class="notice"><strong>Important :</strong> les valeurs sont des indicateurs de présentation tant que les modules opérationnels et leur connexion à la base de données ne sont pas activés. Zone-Ticket ne génère aucun code ni ticket WiFi.</div>
+            <div class="notice"><strong>Règle de gestion :</strong> seuls les mouvements et documents validés modifient les stocks et les montants consolidés. Zone-Ticket ne génère aucun code ni ticket WiFi.</div>
             <section class="panel">
                 <h2>Cycle de distribution</h2>
                 <p class="muted">Réception fournisseur → Attribution aux vendeurs → Déclaration des ventes → Versements rapprochés → Calcul des commissions.</p>
