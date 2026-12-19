@@ -32,6 +32,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/commissions', [CommissionController::class, 'index'])->name('commissions.index');
     Route::post('/commissions/rules', [CommissionController::class, 'storeRule'])->name('commissions.rules.store');
     Route::post('/commissions/calculate', [CommissionController::class, 'calculate'])->name('commissions.calculate');
+    Route::patch('/commissions/{statement}/close', [CommissionController::class, 'close'])->name('commissions.close');
+    Route::patch('/commissions/{statement}/paid', [CommissionController::class, 'markPaid'])->name('commissions.paid');
     Route::get('/versements', [RemittanceController::class, 'index'])->name('remittances.index');
     Route::post('/versements', [RemittanceController::class, 'store'])->name('remittances.store');
     Route::patch('/versements/{remittance}/validate', [RemittanceController::class, 'validateRemittance'])->name('remittances.validate');
