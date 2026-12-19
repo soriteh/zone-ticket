@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fournisseurs', [SupplierController::class, 'index'])->name('suppliers.index');
     Route::post('/fournisseurs', [SupplierController::class, 'store'])->name('suppliers.store');
     Route::put('/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+    Route::get('/receptions', [ReceiptController::class, 'index'])->name('receipts.index');
+    Route::post('/receptions', [ReceiptController::class, 'store'])->name('receipts.store');
+    Route::patch('/receptions/{receipt}/validate', [ReceiptController::class, 'validateReceipt'])->name('receipts.validate');
     Route::get('/forfaits', [PlanController::class, 'index'])->name('plans.index');
     Route::post('/forfaits', [PlanController::class, 'store'])->name('plans.store');
     Route::put('/forfaits/{plan}', [PlanController::class, 'update'])->name('plans.update');
