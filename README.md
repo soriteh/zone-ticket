@@ -42,7 +42,7 @@ Les indicateurs de commissions restent en attente du module de calcul et de clô
 6. Exécuter php artisan migrate.
 7. Lancer php artisan serve.
 
-Le premier compte administrateur doit être créé par une procédure sécurisée. Aucun identifiant ou mot de passe par défaut n'est fourni.
+Créer le premier compte administrateur avec la commande interactive `php artisan zone-ticket:admin`. Le mot de passe est saisi sans être affiché ; aucun identifiant par défaut n'est fourni.
 
 ## Documentation métier
 
