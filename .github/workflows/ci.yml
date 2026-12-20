@@ -48,5 +48,7 @@ jobs:
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
           DB_SSLMODE: prefer
+      - name: Run automated tests
+        run: php artisan test
       - name: Check routes
         run: php artisan route:list
