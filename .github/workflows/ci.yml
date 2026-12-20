@@ -49,6 +49,6 @@ jobs:
           DB_PASSWORD: postgres
           DB_SSLMODE: prefer
       - name: Run automated tests
-        run: php artisan test
+        run: vendor/bin/phpunit
       - name: Check routes
         run: php artisan route:list
