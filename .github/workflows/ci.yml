@@ -2,7 +2,7 @@ name: Laravel CI
 
 on:
   push:
-    branches: [main, feature/physical-ticket-distribution]
+    branches: [main, feature/physical-ticket-distribution, feature/mandatory-password-change]
   pull_request:
     branches: [main]
 
@@ -48,5 +48,7 @@ jobs:
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
           DB_SSLMODE: prefer
+      - name: Run automated tests
+        run: vendor/bin/phpunit
       - name: Check routes
         run: php artisan route:list

@@ -29,7 +29,9 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return Auth::user()->must_change_password
+            ? redirect()->route('password.change.edit')
+            : redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse

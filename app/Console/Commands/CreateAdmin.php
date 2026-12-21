@@ -34,6 +34,7 @@ class CreateAdmin extends Command
             'password' => Hash::make($password),
             'role' => 'admin',
             'status' => 'active',
+            'must_change_password' => true,
         ]);
 
         $this->info('Compte administrateur créé.');
