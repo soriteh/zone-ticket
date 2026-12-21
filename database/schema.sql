@@ -336,5 +336,6 @@ GROUP BY owner_type, owner_id, plan_id;
 -- 2) le stock vendeur avant vente/retour ;
 -- 3) le montant affecté <= montant du versement ;
 -- 4) les affectations cumulées à une ligne de vente <= montant dû de cette ligne ;
--- 5) la quantité réglée éligible = LEAST(quantity_sold,
---    FLOOR(montant affecté validé / unit_price)), par forfait et ligne de vente.
+-- 5) la quantité équivalente réglée = quantity_sold * LEAST(1,
+--    montant affecté validé / montant dû), par forfait et ligne de vente.
+--    Conserver les fractions pour calculer les commissions au prorata des paiements partiels.
