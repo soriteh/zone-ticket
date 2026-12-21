@@ -52,5 +52,6 @@ Créer le premier compte administrateur avec la commande interactive `php artisa
 
 ## Documentation métier
 
+- [Guide métier et règles détaillées de distribution, stocks, versements et commissions](docs/guide-metier-regles-distribution.md)
 - [Architecture fonctionnelle](docs/architecture-distribution-physique.md)
 - [Schéma relationnel de référence](database/schema.sql)
