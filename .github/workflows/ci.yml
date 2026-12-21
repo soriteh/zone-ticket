@@ -2,7 +2,7 @@ name: Laravel CI
 
 on:
   push:
-    branches: [main, feature/physical-ticket-distribution]
+    branches: [main, feature/physical-ticket-distribution, feature/mandatory-password-change]
   pull_request:
     branches: [main]
 
