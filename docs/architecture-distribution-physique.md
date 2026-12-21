@@ -48,7 +48,8 @@ Le versement doit être rapproché des ventes. Il peut être partiel. Le montant
 Pour un forfait donné :
 - montant attendu = quantité vendue × prix de vente unitaire ;
 - montant encaissé = somme des affectations de versements validées ;
-- quantité réglée éligible = minimum entre quantité vendue et partie entière de (montant encaissé affecté / prix unitaire).
+- taux de règlement = minimum(1, montant encaissé affecté / montant attendu) ;
+- quantité réglée éligible = quantité vendue × taux de règlement. Les fractions sont conservées pour gérer les versements partiels au prorata.
 
 Les calculs sont faits séparément par forfait afin d'éviter de compenser un impayé d'un forfait par un excédent d'un autre.
 
