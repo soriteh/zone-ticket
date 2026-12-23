@@ -20,10 +20,10 @@ export async function validatePayment(id: string, allocations: AllocationInput[]
     if (!payment || payment.status !== "PENDING") throw new Error("PAYMENT_NOT_PENDING");
     if (actor.role !== "SUPER_ADMIN" && actor.id !== payment.receiverId) throw new Error("FORBIDDEN_PAYMENT");
     if (!allocations.length || Math.abs(allocations.reduce((v,x)=>v+x.amount,0) - Number(payment.amount)) > 0.005) throw new Error("PAYMENT_ALLOCATION_TOTAL_MISMATCH");
+    if (new Set(allocations.map(x => x.saleId)).size !== allocations.length) throw new Error("DUPLICATE_PAYMENT_SALE");
     for (const item of allocations) {
       const sale = await tx.sale.findUnique({ where: { id: item.saleId }, include: { payments: true } });
       if (!sale || sale.status !== "VALIDATED" || sale.sellerId !== payment.sellerId || !(item.amount > 0)) throw new Error("INVALID_PAYMENT_SALE");
-      const saleTotal = await tx.saleLine.aggregate({ where: { saleId: sale.id }, _sum: { quantity: true } });
       const value = await tx.saleLine.findMany({ where: { saleId: sale.id } });
       const gross = value.reduce((sum,line)=>sum.add(line.unitSalePrice.mul(line.quantity)), new Prisma.Decimal(0));
       const alreadyPaid = sale.payments.reduce((sum,p)=>sum.add(p.amount),new Prisma.Decimal(0));
