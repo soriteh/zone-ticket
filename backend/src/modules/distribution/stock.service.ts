@@ -34,7 +34,7 @@ export async function getStockSnapshot(owner: "receiverId" | "sellerId", ownerId
   for (const movement of movements) {
     totals.set(
       movement.planId,
-      (totals.get(movement.planId) ?? 0) + signedQuantity(movement.type, movement.quantity)
+      (totals.get(movement.planId) ?? 0) + signedQuantity(movement.type, movement.quantity, owner)
     );
   }
   return [...totals.entries()].map(([planId, quantity]) => ({ planId, quantity }));
