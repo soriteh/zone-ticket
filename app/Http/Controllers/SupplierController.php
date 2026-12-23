@@ -11,7 +11,7 @@ class SupplierController extends Controller
 {
     public function index(): View
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()->isAdmin(), 403);
         return view('suppliers.index', ['suppliers' => DB::table('suppliers')->orderBy('name')->paginate(15)]);
     }
 
