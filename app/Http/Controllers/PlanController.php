@@ -11,7 +11,7 @@ class PlanController extends Controller
 {
     public function index(): View
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()->isAdmin(), 403);
         return view('plans.index', ['plans' => DB::table('wifi_plans')->orderBy('name')->paginate(15)]);
     }
 

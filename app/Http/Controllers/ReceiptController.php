@@ -13,7 +13,7 @@ class ReceiptController extends Controller
     public function index(): View
     {
         $user = auth()->user();
-        abort_unless(in_array($user->role, ['admin', 'receiver'], true), 403);
+        abort_unless(in_array($user->role, ['admin', 'super_admin', 'receiver'], true), 403);
         $receiverId = $user->role === 'receiver'
             ? DB::table('receivers')->where('user_id', $user->id)->value('id')
             : null;
