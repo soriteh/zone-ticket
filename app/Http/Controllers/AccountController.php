@@ -13,7 +13,7 @@ class AccountController extends Controller
 {
     public function index(): View
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()->isAdmin(), 403);
         return view('accounts.index', [
             'receivers' => DB::table('receivers')->join('users', 'users.id', '=', 'receivers.user_id')
                 ->select('receivers.*', 'users.email', 'users.status', 'users.full_name')
