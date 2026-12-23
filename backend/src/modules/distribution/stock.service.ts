@@ -42,7 +42,7 @@ export async function getStockSnapshot(owner: "receiverId" | "sellerId", ownerId
  * Validate a pending allocation atomically. The receiver's balance is checked
  * inside the same transaction that writes the immutable stock movements.
  */
-export async function validateAllocation(allocationId: string) {
+export async function validateAllocation(allocationId: string, actor: { id: string; role: string }) {
   return prisma.$transaction(async (tx) => {
     const allocation = await tx.allocation.findUnique({
       where: { id: allocationId },
@@ -50,6 +50,9 @@ export async function validateAllocation(allocationId: string) {
     });
     if (!allocation || allocation.status !== "PENDING") {
       throw new Error("ALLOCATION_NOT_PENDING");
+    }
+    if (actor.role !== "SUPER_ADMIN" && allocation.receiverId !== actor.id) {
+      throw new Error("FORBIDDEN_ALLOCATION");
     }
 
     for (const line of allocation.lines) {
@@ -92,10 +95,11 @@ export async function validateAllocation(allocationId: string) {
  * Validate a sale atomically and deduct the seller's physical ticket stock.
  * A sale is recorded as a movement; no ticket code is generated or changed.
  */
-export async function validateSale(saleId: string) {
+export async function validateSale(saleId: string, actor: { id: string; role: string }) {
   return prisma.$transaction(async (tx) => {
     const sale = await tx.sale.findUnique({ where: { id: saleId }, include: { lines: true } });
     if (!sale || sale.status !== "PENDING") throw new Error("SALE_NOT_PENDING");
+    if (actor.role !== "SUPER_ADMIN" && sale.sellerId !== actor.id) throw new Error("FORBIDDEN_SALE");
 
     for (const line of sale.lines) {
       if (!Number.isInteger(line.quantity) || line.quantity <= 0) throw new Error("INVALID_QUANTITY");
