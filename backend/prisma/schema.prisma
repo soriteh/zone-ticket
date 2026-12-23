@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  RECEIVER
+  SELLER
+}
+
+enum RecordStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+  CANCELLED
+}
+
+enum StockMovementType {
+  SUPPLIER_RECEIPT
+  SELLER_ALLOCATION
+  SELLER_RETURN
+  SALE
+  ADJUSTMENT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  active       Boolean  @default(true)
+  receiverId   String?
+  receiver     User?    @relation("ReceiverSellers", fields: [receiverId], references: [id])
+  sellers      User[]   @relation("ReceiverSellers")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  receivedLots       Receipt[]       @relation("ReceiptReceiver")
+  allocations        Allocation[]    @relation("AllocationActor")
+  sellerAllocations  Allocation[]    @relation("AllocationSeller")
+  sales              Sale[]          @relation("SaleSeller")
+  payments           Payment[]       @relation("PaymentSeller")
+  receivedPayments   Payment[]       @relation("PaymentReceiver")
+  auditEvents        AuditEvent[]    @relation("AuditActor")
+
+  @@index([role, active])
+  @@index([receiverId])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  active    Boolean  @default(true)
+  receipts  Receipt[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  name        String
+  duration    String?
+  faceValue   Decimal  @db.Decimal(14, 2)
+  active      Boolean  @default(true)
+  receipts    ReceiptLine[]
+  allocations AllocationLine[]
+  sales       SaleLine[]
+  movements   StockMovement[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Receipt {
+  id          String       @id @default(cuid())
+  reference   String       @unique
+  supplierId  String
+  receiverId  String
+  status      RecordStatus @default(PENDING)
+  receivedAt  DateTime     @default(now())
+  validatedAt DateTime?
+  supplier    Supplier     @relation(fields: [supplierId], references: [id])
+  receiver    User         @relation("ReceiptReceiver", fields: [receiverId], references: [id])
+  lines       ReceiptLine[]
+  movements   StockMovement[]
+  createdAt   DateTime     @default(now())
+
+  @@index([receiverId, status, receivedAt])
+}
+
+model ReceiptLine {
+  id        String  @id @default(cuid())
+  receiptId String
+  planId    String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(14, 2)
+  receipt   Receipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  plan      Plan    @relation(fields: [planId], references: [id])
+
+  @@unique([receiptId, planId])
+}
+
+model Allocation {
+  id          String       @id @default(cuid())
+  reference   String       @unique
+  receiverId  String
+  sellerId    String
+  status      RecordStatus @default(PENDING)
+  allocatedAt DateTime     @default(now())
+  validatedAt DateTime?
+  actor       User         @relation("AllocationActor", fields: [receiverId], references: [id])
+  seller      User         @relation("AllocationSeller", fields: [sellerId], references: [id])
+  lines       AllocationLine[]
+  movements   StockMovement[]
+
+  @@index([receiverId, status])
+  @@index([sellerId, status])
+}
+
+model AllocationLine {
+  id           String     @id @default(cuid())
+  allocationId String
+  planId       String
+  quantity     Int
+  allocation   Allocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  plan         Plan       @relation(fields: [planId], references: [id])
+
+  @@unique([allocationId, planId])
+}
+
+model Sale {
+  id          String       @id @default(cuid())
+  reference   String       @unique
+  sellerId    String
+  status      RecordStatus @default(PENDING)
+  soldAt      DateTime     @default(now())
+  validatedAt DateTime?
+  seller      User         @relation("SaleSeller", fields: [sellerId], references: [id])
+  lines       SaleLine[]
+  payments    PaymentAllocation[]
+  movements   StockMovement[]
+
+  @@index([sellerId, status, soldAt])
+}
+
+model SaleLine {
+  id            String  @id @default(cuid())
+  saleId        String
+  planId        String
+  quantity      Int
+  unitSalePrice Decimal @db.Decimal(14, 2)
+  sale          Sale    @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  plan          Plan    @relation(fields: [planId], references: [id])
+
+  @@unique([saleId, planId])
+}
+
+model Payment {
+  id          String       @id @default(cuid())
+  reference   String       @unique
+  sellerId    String
+  receiverId  String
+  amount      Decimal      @db.Decimal(14, 2)
+  status      RecordStatus @default(PENDING)
+  paidAt      DateTime     @default(now())
+  validatedAt DateTime?
+  seller      User         @relation("PaymentSeller", fields: [sellerId], references: [id])
+  receiver    User         @relation("PaymentReceiver", fields: [receiverId], references: [id])
+  allocations PaymentAllocation[]
+
+  @@index([sellerId, status, paidAt])
+}
+
+model PaymentAllocation {
+  id        String  @id @default(cuid())
+  paymentId String
+  saleId    String
+  amount    Decimal @db.Decimal(14, 2)
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, saleId])
+}
+
+model StockMovement {
+  id           String            @id @default(cuid())
+  type         StockMovementType
+  planId       String
+  quantity     Int
+  receiverId   String?
+  sellerId     String?
+  receiptId    String?
+  allocationId String?
+  saleId       String?
+  createdAt    DateTime          @default(now())
+  receipt      Receipt?          @relation(fields: [receiptId], references: [id])
+  allocation   Allocation?       @relation(fields: [allocationId], references: [id])
+  sale         Sale?             @relation(fields: [saleId], references: [id])
+  plan         Plan              @relation(fields: [planId], references: [id])
+
+  @@index([receiverId, planId, createdAt])
+  @@index([sellerId, planId, createdAt])
+}
+
+model CommissionRule {
+  id             String   @id @default(cuid())
+  name           String
+  beneficiaryRole UserRole
+  percentage     Decimal  @db.Decimal(7, 4)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model CommissionEntry {
+  id             String   @id @default(cuid())
+  beneficiaryId  String
+  beneficiaryRole UserRole
+  sourceType     String
+  sourceId       String
+  baseAmount     Decimal  @db.Decimal(14, 2)
+  percentage     Decimal  @db.Decimal(7, 4)
+  commissionAmount Decimal @db.Decimal(14, 2)
+  createdAt      DateTime @default(now())
+
+  @@index([beneficiaryId, createdAt])
+  @@unique([beneficiaryId, sourceType, sourceId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  beforeData Json?
+  afterData  Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}

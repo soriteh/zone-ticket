@@ -1,56 +1,71 @@
-# Zone-Ticket
+# ZONE-TICKET
 
 Application de gestion de la distribution de tickets WiFi physiques préexistants.
 
-## Périmètre fonctionnel
+> **Règle fondamentale :** ZONE-TICKET ne génère, ne crée et ne modifie aucun ticket WiFi. Les tickets sont produits dans MikroTik ou dans le système WiFi existant. L'application suit uniquement leur circulation, les ventes, les versements et les commissions.
 
-Zone-Ticket ne génère, ne crée et ne modifie aucun ticket WiFi. Les tickets sont préalablement produits dans MikroTik ou dans le système WiFi existant. L'application enregistre les réceptions, les transferts de stock, les ventes déclarées, les versements et les commissions.
+## Stack cible
+
+- **Runtime :** Node.js 22+
+- **API :** Express 5 + TypeScript
+- **Base de données :** PostgreSQL (Neon)
+- **ORM :** Prisma
+- **Validation :** Zod
+- **Authentification prévue :** JWT + bcrypt
+- **Interface prévue :** React + TypeScript
+
+## Structure
+
+```text
+backend/
+  prisma/schema.prisma
+  src/
+    config/
+    app.ts
+    server.ts
+frontend/                 # interface à construire
+docs/                     # règles métier et architecture
+```
 
 ## Circuit opérationnel
 
-1. Le fournisseur remet un lot au receveur.
+1. Le fournisseur remet un lot de tickets physiques au receveur.
 2. Le receveur enregistre et valide la réception.
 3. Le receveur attribue des quantités aux vendeurs.
 4. Le vendeur déclare les ventes.
 5. Le vendeur peut demander le retour des tickets invendus ; le receveur valide le retour.
-6. Le receveur enregistre et rapproche les versements, y compris partiels.
+6. Le receveur enregistre les versements, y compris partiels.
 7. Le système calcule les stocks, les soldes et les commissions.
 
-## Stack technique
+## Règles de calcul
 
-- Laravel 12 / PHP 8.2+
-- MySQL 8+
-- Interface Blade responsive
-- Authentification par session Laravel
+- **Commission vendeur :** calculée sur les ventes validées, indépendamment du versement.
+- **Commission receveur :** calculée sur les montants effectivement versés et validés, au prorata des versements partiels.
+- **Stock :** calculé à partir des mouvements validés ; aucune modification arbitraire du stock.
+- **Traçabilité :** les opérations validées ne sont pas supprimées silencieusement ; toute correction doit être auditée et effectuée par contre-écriture.
 
-## Modules déjà initialisés
+## Rôles
 
-- Connexion et déconnexion avec régénération de session.
-- Tableau de bord branché sur les agrégats de la base MySQL.
-- Référentiel fournisseurs (création, consultation, activation/désactivation).
-- Référentiel forfaits et tarifs (création, consultation, activation/désactivation).
-- Gestion des comptes administrateur, receveur et vendeur, avec rattachement des vendeurs à leur receveur.
-- Réceptions fournisseur et attributions aux vendeurs avec contrôle transactionnel des stocks.
-- Déclarations de ventes avec validation et déduction du stock vendeur.
-- Retours de tickets invendus avec validation et transfert du stock vendeur vers le receveur.
-- Versements partiels et rapprochement avec les lignes de ventes.
-- Règles et calcul des commissions vendeur et receveur : les commissions vendeur reposent sur les ventes validées ; celles du receveur reposent sur les montants effectivement versés.
+- Super Administrateur
+- Receveur
+- Vendeur
 
-Les modules sont en cours de développement. Ils doivent encore passer les tests automatisés et une recette fonctionnelle avant toute mise en production.
+Le fournisseur est un tiers référencé dans le système.
 
-## Installation locale
+## Démarrage de l'API
 
-1. Installer PHP 8.2+, Composer et MySQL 8.
-2. Copier le fichier .env.example vers .env et renseigner les accès MySQL.
-3. Exécuter composer install.
-4. Exécuter php artisan key:generate.
-5. Créer la base de données zone_ticket.
-6. Exécuter php artisan migrate.
-7. Lancer php artisan serve.
+Consulter [backend/README.md](backend/README.md).
 
-Créer le premier compte administrateur avec la commande interactive `php artisan zone-ticket:admin`. Le mot de passe est saisi sans être affiché ; aucun identifiant par défaut n'est fourni.
+1. Copier `backend/.env.example` vers `backend/.env`.
+2. Renseigner la chaîne PostgreSQL Neon et un secret JWT fort.
+3. Installer les dépendances avec `npm install` depuis `backend/`.
+4. Générer le client Prisma : `npm run prisma:generate`.
+5. Appliquer les migrations : `npm run prisma:migrate`.
+6. Lancer le serveur : `npm run dev`.
+7. Vérifier `GET /api/health`.
 
-## Documentation métier
+## État de la migration
 
-- [Architecture fonctionnelle](docs/architecture-distribution-physique.md)
-- [Schéma relationnel de référence](database/schema.sql)
+La branche `feature/nodejs-migration` initialise la nouvelle API Node.js et le schéma Prisma. L'ancien socle Laravel est conservé temporairement dans les autres branches pour éviter toute perte de code. Il n'est pas le runtime cible.
+
+**Non encore réalisés/validés :** services métier transactionnels complets, authentification et gestion des sessions, interface React, tests automatisés, migration des données, configuration Neon dédiée et déploiement. Ne pas utiliser en production avant ces étapes et une recette fonctionnelle.
