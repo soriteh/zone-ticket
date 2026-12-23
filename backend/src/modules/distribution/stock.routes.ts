@@ -27,11 +27,11 @@ stockRouter.post("/allocations/:id/validate", allowRoles("RECEIVER", "SUPER_ADMI
       res.status(400).json({ success: false, message: "Identifiant invalide." });
       return;
     }
-    const allocation = await validateAllocation(parsed.data.id);
+    const allocation = await validateAllocation(parsed.data.id, req.authUser!);
     res.json({ success: true, data: allocation });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const status = message === "INSUFFICIENT_RECEIVER_STOCK" ? 409 :
+    const status = message === "FORBIDDEN_ALLOCATION" ? 403 : message === "INSUFFICIENT_RECEIVER_STOCK" ? 409 :
       message.includes("PENDING") || message.includes("PROCESSED") ? 409 : 400;
     res.status(status).json({ success: false, message: "Validation de l'attribution impossible.", code: message });
   }
@@ -44,15 +44,11 @@ stockRouter.post("/sales/:id/validate", allowRoles("SELLER", "SUPER_ADMIN"), asy
       res.status(400).json({ success: false, message: "Identifiant invalide." });
       return;
     }
-    const sale = await validateSale(parsed.data.id);
-    if (req.authUser!.role === "SELLER" && sale?.sellerId !== req.authUser!.id) {
-      res.status(403).json({ success: false, message: "Cette vente ne vous appartient pas." });
-      return;
-    }
+    const sale = await validateSale(parsed.data.id, req.authUser!);
     res.json({ success: true, data: sale });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const status = message === "INSUFFICIENT_SELLER_STOCK" ? 409 :
+    const status = message === "FORBIDDEN_SALE" ? 403 : message === "INSUFFICIENT_SELLER_STOCK" ? 409 :
       message.includes("PENDING") || message.includes("PROCESSED") ? 409 : 400;
     res.status(status).json({ success: false, message: "Validation de la vente impossible.", code: message });
   }
