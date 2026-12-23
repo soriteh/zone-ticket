@@ -3,10 +3,12 @@ import { prisma } from "../../config/database";
 
 type Tx = Prisma.TransactionClient;
 
-function signedQuantity(type: StockMovementType, quantity: number) {
-  if (type === "SUPPLIER_RECEIPT" || type === "SELLER_RETURN") return quantity;
-  if (type === "SELLER_ALLOCATION" || type === "SALE") return -quantity;
-  return quantity;
+function signedQuantity(type: StockMovementType, quantity: number, owner: "receiverId" | "sellerId") {
+  if (type === "SUPPLIER_RECEIPT") return owner === "receiverId" ? quantity : 0;
+  if (type === "SELLER_ALLOCATION") return owner === "receiverId" ? -quantity : quantity;
+  if (type === "SELLER_RETURN") return owner === "receiverId" ? quantity : -quantity;
+  if (type === "SALE") return owner === "sellerId" ? -quantity : 0;
+  return 0;
 }
 
 async function balance(
@@ -20,7 +22,7 @@ async function balance(
     select: { type: true, quantity: true }
   });
   return movements.reduce((total, movement) =>
-    total + signedQuantity(movement.type, movement.quantity), 0);
+    total + signedQuantity(movement.type, movement.quantity, owner), 0);
 }
 
 export async function getStockSnapshot(owner: "receiverId" | "sellerId", ownerId: string) {
