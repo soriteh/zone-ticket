@@ -13,7 +13,7 @@ class ReturnController extends Controller
     public function index(): View
     {
         $user = auth()->user();
-        abort_unless(in_array($user->role, ['admin', 'receiver', 'seller'], true), 403);
+        abort_unless(in_array($user->role, ['admin', 'super_admin', 'receiver', 'seller'], true), 403);
         $sellerId = $user->role === 'seller' ? DB::table('sellers')->where('user_id', $user->id)->value('id') : null;
         $receiverId = $user->role === 'receiver' ? DB::table('receivers')->where('user_id', $user->id)->value('id') : null;
 
@@ -83,7 +83,7 @@ class ReturnController extends Controller
     public function validateReturn(int $return): RedirectResponse
     {
         $user = auth()->user();
-        abort_unless(in_array($user->role, ['admin', 'receiver'], true), 403);
+        abort_unless(in_array($user->role, ['admin', 'super_admin', 'receiver'], true), 403);
         DB::transaction(function () use ($return, $user): void {
             $document = DB::table('seller_returns')->where('id', $return)->lockForUpdate()->first();
             abort_unless($document && $document->status === 'draft', 409, 'Ce retour ne peut plus être validé.');
