@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env";
+import { authRouter } from "./modules/auth/auth.routes";
+import { usersRouter } from "./modules/users/users.routes";
 
 export const app = express();
 
@@ -19,11 +21,18 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+app.use("/api/auth", authRouter);
+app.use("/api/users", usersRouter);
+
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Ressource introuvable." });
 });
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+    res.status(409).json({ success: false, message: "Cette valeur existe déjà." });
+    return;
+  }
   console.error(error);
   res.status(500).json({ success: false, message: "Une erreur interne est survenue." });
 });
