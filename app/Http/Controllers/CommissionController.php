@@ -12,7 +12,7 @@ class CommissionController extends Controller
 {
     public function index(): View
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()->isAdmin(), 403);
         return view('commissions.index', [
             'rules' => DB::table('commission_rules')->orderByDesc('valid_from')->get(),
             'statements' => DB::table('commission_statements')->orderByDesc('period_start')->orderByDesc('id')->paginate(30),
@@ -43,7 +43,7 @@ class CommissionController extends Controller
     public function calculate(Request $request): RedirectResponse
     {
         $user = auth()->user();
-        abort_unless($user->role === 'admin', 403);
+        abort_unless($user->isAdmin(), 403);
         $data = $request->validate(['period_start' => ['required', 'date'], 'period_end' => ['required', 'date', 'after_or_equal:period_start']]);
         $start = $data['period_start'];
         $end = $data['period_end'];
