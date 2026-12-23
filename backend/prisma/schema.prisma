@@ -46,6 +46,7 @@ model User {
   sellerAllocations  Allocation[]    @relation("AllocationSeller")
   sales              Sale[]          @relation("SaleSeller")
   payments           Payment[]       @relation("PaymentSeller")
+  receivedPayments   Payment[]       @relation("PaymentReceiver")
   auditEvents        AuditEvent[]    @relation("AuditActor")
 
   @@index([role, active])
@@ -171,6 +172,7 @@ model Payment {
   paidAt      DateTime     @default(now())
   validatedAt DateTime?
   seller      User         @relation("PaymentSeller", fields: [sellerId], references: [id])
+  receiver    User         @relation("PaymentReceiver", fields: [receiverId], references: [id])
   allocations PaymentAllocation[]
 
   @@index([sellerId, status, paidAt])
