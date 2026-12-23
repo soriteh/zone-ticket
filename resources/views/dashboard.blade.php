@@ -16,7 +16,7 @@
             @endif
             <a href="{{ route('returns.index') }}" data-short="RT">↩ &nbsp; <span>Retours</span></a>
             <a href="{{ route('sales.index') }}" data-short="VT">◉ &nbsp; <span>Ventes</span></a>
-            @if(auth()->user()->role === 'admin')
+            @if(auth()->user()->isAdmin())
                 <div class="nav-label">Administration</div>
                 <a href="{{ route('accounts.index') }}" data-short="CP">♙ &nbsp; <span>Comptes & utilisateurs</span></a>
                 <a href="{{ route('suppliers.index') }}" data-short="FO">▤ &nbsp; <span>Fournisseurs</span></a>
