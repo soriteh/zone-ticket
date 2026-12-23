@@ -43,6 +43,7 @@ model User {
 
   receivedLots       Receipt[]       @relation("ReceiptReceiver")
   allocations        Allocation[]    @relation("AllocationActor")
+  sellerAllocations  Allocation[]    @relation("AllocationSeller")
   sales              Sale[]          @relation("SaleSeller")
   payments           Payment[]       @relation("PaymentSeller")
   auditEvents        AuditEvent[]    @relation("AuditActor")
@@ -71,6 +72,7 @@ model Plan {
   receipts    ReceiptLine[]
   allocations AllocationLine[]
   sales       SaleLine[]
+  movements   StockMovement[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -113,7 +115,7 @@ model Allocation {
   allocatedAt DateTime     @default(now())
   validatedAt DateTime?
   actor       User         @relation("AllocationActor", fields: [receiverId], references: [id])
-  seller      User         @relation(fields: [sellerId], references: [id])
+  seller      User         @relation("AllocationSeller", fields: [sellerId], references: [id])
   lines       AllocationLine[]
   movements   StockMovement[]
 
@@ -199,6 +201,7 @@ model StockMovement {
   receipt      Receipt?          @relation(fields: [receiptId], references: [id])
   allocation   Allocation?       @relation(fields: [allocationId], references: [id])
   sale         Sale?             @relation(fields: [saleId], references: [id])
+  plan         Plan              @relation(fields: [planId], references: [id])
 
   @@index([receiverId, planId, createdAt])
   @@index([sellerId, planId, createdAt])
