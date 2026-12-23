@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "API de gestion de distribution de tickets WiFi physiques préexistants",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
@@ -11,7 +13,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "test": "node --test"
+    "test": "node --test",
+    "admin:create": "tsx src/scripts/create-super-admin.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
