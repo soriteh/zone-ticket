@@ -4,6 +4,8 @@ import helmet from "helmet";
 import { env } from "./config/env";
 import { authRouter } from "./modules/auth/auth.routes";
 import { usersRouter } from "./modules/users/users.routes";
+import { stockRouter } from "./modules/distribution/stock.routes";
+import { commissionRouter } from "./modules/commissions/commission.routes";
 
 export const app = express();
 
@@ -23,6 +25,8 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/stock", stockRouter);
+app.use("/api/commissions", commissionRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Ressource introuvable." });
