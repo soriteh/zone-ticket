@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class CreateAdmin extends Command
 {
     protected $signature = 'zone-ticket:admin';
-    protected $description = 'Créer le premier compte administrateur de Zone-Ticket';
+    protected $description = 'Créer le compte super administrateur de Zone-Ticket';
 
     public function handle(): int
     {
@@ -23,6 +23,11 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
+        if (User::where('role', 'super_admin')->exists()) {
+            $this->error('Un compte super administrateur existe déjà.');
+            return self::FAILURE;
+        }
+
         if (User::where('email', $email)->exists()) {
             $this->error('Cette adresse e-mail est déjà utilisée.');
             return self::FAILURE;
@@ -32,11 +37,11 @@ class CreateAdmin extends Command
             'full_name' => $name,
             'email' => $email,
             'password' => Hash::make($password),
-            'role' => 'admin',
+            'role' => 'super_admin',
             'status' => 'active',
         ]);
 
-        $this->info('Compte administrateur créé.');
+        $this->info('Compte super administrateur créé.');
         return self::SUCCESS;
     }
 }
