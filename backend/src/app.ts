@@ -6,6 +6,8 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { stockRouter } from "./modules/distribution/stock.routes";
 import { commissionRouter } from "./modules/commissions/commission.routes";
+import { receiptRouter } from "./modules/receipts/receipt.routes";
+import { paymentRouter } from "./modules/payments/payment.routes";
 
 export const app = express();
 
@@ -27,6 +29,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/stock", stockRouter);
 app.use("/api/commissions", commissionRouter);
+app.use("/api/receipts", receiptRouter);
+app.use("/api/payments", paymentRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Ressource introuvable." });
